@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>iOS Style Quiz App</title>
+    <style>
+        :root {
+            --bg-color: #F2F2F7;
+            --card-bg: #FFFFFF;
+            --text-primary: #000000;
+            --text-secondary: #8E8E93;
+            --blue: #007AFF;
+            --green: #34C759;
+            --red: #FF3B30;
+            --separator: #C6C6C8;
+            --radius: 12px;
+            --shadow: 0 2px 8px rgba(0,0,0,0.05);
+            --font-stack: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            font-family: var(--font-stack);
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            height: 100vh;
+            overflow: hidden; /* App-like feel */
+        }
+
+        /* --- Header --- */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 16px;
+            z-index: 1000;
+        }
+
+        h1 {
+            font-size: 17px;
+            font-weight: 600;
+            margin: 0;
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            color: var(--blue);
+            font-size: 17px;
+            cursor: pointer;
+            padding: 8px 0;
+        }
+
+        .nav-btn.destructive { color: var(--red); }
+        .nav-btn:disabled { opacity: 0.3; }
+
+        /* --- Main Container & Views --- */
+        #app {
+            padding-top: 70px;
+            padding-bottom: 20px;
+            height: 100%;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .view {
+            display: none;
+            padding: 0 16px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .view.active { display: block; }
+
+        /* --- List View --- */
+        .test-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .test-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px;
+            border-bottom: 1px solid var(--separator);
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .test-item:last-child { border-bottom: none; }
+        .test-item:active { background: #E5E5EA; }
+
+        .test-info h3 { margin: 0 0 4px 0; font-size: 17px; }
+        .test-info p { margin: 0; font-size: 13px; color: var(--text-secondary); }
+
+        .delete-btn {
+            background: none;
+            border: none;
+            color: var(--red);
+            font-size: 20px;
+            padding: 0 0 0 16px;
+            cursor: pointer;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: var(--text-secondary);
+            margin-top: 50px;
+        }
+
+        /* --- Create View --- */
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-weight: 500; font-size: 14px; color: var(--text-secondary); text-transform: uppercase; }
+        
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: var(--radius);
+            font-family: inherit;
+            font-size: 16px;
+            background: var(--card-bg);
+            box-shadow: var(--shadow);
+            resize: none;
+        }
+        
+        textarea { height: 300px; font-family: monospace; font-size: 14px; }
+        input:focus, textarea:focus { outline: 2px solid var(--blue); }
+
+        /* --- Quiz View --- */
+        .quiz-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: var(--shadow);
+            text-align: center;
+            margin-bottom: 20px;
+            transition: transform 0.3s ease;
+        }
+
+        .question-text {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 30px;
+        }
+
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background: #F2F2F7;
+            border: none;
+            padding: 16px;
+            border-radius: 10px;
+            font-size: 17px;
+            color: var(--blue);
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .option-btn:active { transform: scale(0.98); }
+
+        /* Animations for Answers */
+        .option-btn.correct {
+            background: var(--green) !important;
+            color: white !important;
+            animation: pulse 0.4s;
+        }
+
+        .option-btn.wrong {
+            background: var(--red) !important;
+            color: white !important;
+            animation: shake 0.4s;
+        }
+
+        .quiz-progress {
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+
+        /* Result Screen */
+        .result-container {
+            text-align: center;
+            padding: 40px 20px;
+        }
+        .score-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 6px solid var(--blue);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            font-weight: bold;
+            margin: 0 auto 20px;
+            color: var(--blue);
+        }
+
+        /* --- Animations --- */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            50% { transform: translateX(6px); }
+            75% { transform: translateX(-6px); }
+            100% { transform: translateX(0); }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <button id="left-btn" class="nav-btn">Назад</button>
+        <h1 id="page-title">Мои Тесты</h1>
+        <button id="right-btn" class="nav-btn">Добавить</button>
+    </header>
+
+    <!-- Main Content -->
+    <div id="app">
+        
+        <!-- View 1: List of Tests -->
+        <div id="view-list" class="view active">
+            <div id="tests-container"></div>
+            <div id="empty-msg" class="empty-state" style="display:none;">
+                <p>Нет тестов.</p>
+                <p>Нажмите "Добавить" чтобы создать новый.</p>
+            </div>
+        </div>
+
+        <!-- View 2: Create/Import -->
+        <div id="view-create" class="view">
+            <div class="form-group">
+                <label>Название теста</label>
+                <input type="text" id="test-name-input" placeholder="Например: История 101">
+            </div>
+            <div class="form-group">
+                <label>JSON Код</label>
+                <textarea id="json-input" placeholder='{
+    "questions": [ ... ],
+    "answers": [ ... ]
+}'></textarea>
+            </div>
+            <p style="font-size: 12px; color: var(--text-secondary);">Вставьте JSON структуру с вопросами и ответами.</p>
+        </div>
+
+        <!-- View 3: Quiz Runner -->
+        <div id="view-quiz" class="view">
+            <div id="quiz-area">
+                <!-- Dynamic Content -->
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- State Management ---
+        const state = {
+            tests: JSON.parse(localStorage.getItem('iosQuizApp_tests')) || [],
+            currentView: 'list',
+            currentTest: null,
+            currentQuestionIndex: 0,
+            score: 0,
+            isAnswering: false
+        };
+
+        // --- DOM Elements ---
+        const els = {
+            title: document.getElementById('page-title'),
+            leftBtn: document.getElementById('left-btn'),
+            rightBtn: document.getElementById('right-btn'),
+            views: {
+                list: document.getElementById('view-list'),
+                create: document.getElementById('view-create'),
+                quiz: document.getElementById('view-quiz')
+            },
+            testsContainer: document.getElementById('tests-container'),
+            emptyMsg: document.getElementById('empty-msg'),
+            testNameInput: document.getElementById('test-name-input'),
+            jsonInput: document.getElementById('json-input'),
+            quizArea: document.getElementById('quiz-area')
+        };
+
+        // --- Navigation Logic ---
+        function switchView(viewName) {
+            // Hide all
+            Object.values(els.views).forEach(el => el.classList.remove('active'));
+            state.currentView = viewName;
+            
+            // Show target
+            els.views[viewName].classList.add('active');
+            updateHeader(viewName);
+        }
+
+        function updateHeader(viewName) {
+            if (viewName === 'list') {
+                els.title.textContent = 'Мои Тесты';
+                els.leftBtn.style.visibility = 'hidden'; // No back button on home
+                els.rightBtn.textContent = 'Добавить';
+                els.rightBtn.style.visibility = 'visible';
+                els.rightBtn.onclick = () => switchView('create');
+                renderTestList();
+            } 
+            else if (viewName === 'create') {
+                els.title.textContent = 'Новый тест';
+                els.leftBtn.style.visibility = 'visible';
+                els.leftBtn.textContent = 'Отмена';
+                els.leftBtn.onclick = () => switchView('list');
+                
+                els.rightBtn.textContent = 'Сохранить';
+                els.rightBtn.style.visibility = 'visible';
+                els.rightBtn.onclick = saveNewTest;
+                
+                // Reset inputs
+                els.testNameInput.value = '';
+                els.jsonInput.value = '';
+            } 
+            else if (viewName === 'quiz') {
+                els.title.textContent = state.currentTest.name;
+                els.leftBtn.style.visibility = 'visible';
+                els.leftBtn.textContent = 'Выход';
+                els.leftBtn.onclick = () => {
+                    if(confirm('Закончить тест?')) switchView('list');
+                };
+                els.rightBtn.style.visibility = 'hidden';
+            }
+        }
+
+        // --- Test List Logic ---
+        function renderTestList() {
+            els.testsContainer.innerHTML = '';
+            if (state.tests.length === 0) {
+                els.testsContainer.style.display = 'none';
+                els.emptyMsg.style.display = 'block';
+                return;
+            }
+
+            els.emptyMsg.style.display = 'none';
+            els.testsContainer.style.display = 'block';
+
+            const ul = document.createElement('ul');
+            ul.className = 'test-list';
+
+            state.tests.forEach((test, index) => {
+                const li = document.createElement('li');
+                li.className = 'test-item';
+                li.innerHTML = `
+                    <div class="test-info">
+                        <h3>${test.name}</h3>
+                        <p>${test.data.questions.length} вопросов</p>
+                    </div>
+                    <button class="delete-btn" onclick="event.stopPropagation(); deleteTest(${index})">
+                        &times;
+                    </button>
+                `;
+                li.onclick = () => startTest(index);
+                ul.appendChild(li);
+            });
+
+            els.testsContainer.appendChild(ul);
+        }
+
+        function deleteTest(index) {
+            if(confirm('Удалить этот тест?')) {
+                state.tests.splice(index, 1);
+                localStorage.setItem('iosQuizApp_tests', JSON.stringify(state.tests));
+                renderTestList();
+            }
+        }
+
+        // --- Create/Save Logic ---
+        function saveNewTest() {
+            const name = els.testNameInput.value.trim();
+            const jsonText = els.jsonInput.value.trim();
+
+            if (!name) return alert('Введите название теста');
+            if (!jsonText) return alert('Вставьте JSON код');
+
+            try {
+                const data = JSON.parse(jsonText);
+                
+                // Simple Validation
+                if (!data.questions || !Array.isArray(data.questions) || !data.answers || !Array.isArray(data.answers)) {
+                    throw new Error('Неверная структура JSON. Нужны массивы "questions" и "answers".');
+                }
+                if (data.questions.length !== data.answers.length) {
+                    throw new Error('Количество вопросов не совпадает с количеством ответов.');
+                }
+
+                const newTest = {
+                    id: Date.now(),
+                    name: name,
+                    data: data
+                };
+
+                state.tests.push(newTest);
+                localStorage.setItem('iosQuizApp_tests', JSON.stringify(state.tests));
+                switchView('list');
+
+            } catch (e) {
+                alert('Ошибка в JSON: ' + e.message);
+            }
+        }
+
+        // --- Quiz Logic ---
+        function startTest(index) {
+            state.currentTest = state.tests[index];
+            state.currentQuestionIndex = 0;
+            state.score = 0;
+            state.isAnswering = false;
+            switchView('quiz');
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const test = state.currentTest;
+            const qIndex = state.currentQuestionIndex;
+
+            // Check if finished
+            if (qIndex >= test.data.questions.length) {
+                renderResults();
+                return;
+            }
+
+            const questionObj = test.data.questions[qIndex];
+            const total = test.data.questions.length;
+
+            els.quizArea.innerHTML = `
+                <div class="quiz-progress">Вопрос ${qIndex + 1} из ${total}</div>
+                <div class="quiz-card">
+                    <div class="question-text">${questionObj.question}</div>
+                    <div class="options-grid" id="options-container">
+                        ${questionObj.options.map((opt, i) => `
+                            <button class="option-btn" onclick="handleAnswer('${opt.replace(/'/g, "\\'")}', this)">
+                                ${opt}
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function handleAnswer(selectedOption, btnElement) {
+            if (state.isAnswering) return; // Prevent double taps
+            state.isAnswering = true;
+
+            const test = state.currentTest;
+            const qIndex = state.currentQuestionIndex;
+            const correctAnswer = test.data.answers[qIndex];
+            
+            const isCorrect = selectedOption === correctAnswer;
+
+            // Find all buttons to highlight correct answer if wrong
+            const buttons = document.querySelectorAll('.option-btn');
+
+            if (isCorrect) {
+                btnElement.classList.add('correct');
+                state.score++;
+            } else {
+                btnElement.classList.add('wrong');
+                // Highlight the correct one
+                buttons.forEach(btn => {
+                    if (btn.textContent.trim() === correctAnswer) {
+                        btn.classList.add('correct');
+                    }
+                });
+            }
+
+            // Wait and go next
+            setTimeout(() => {
+                state.currentQuestionIndex++;
+                state.isAnswering = false;
+                renderQuestion();
+            }, 1200);
+        }
+
+        function renderResults() {
+            const total = state.currentTest.data.questions.length;
+            const score = state.score;
+            const percentage = Math.round((score / total) * 100);
+
+            let msg = 'Хорошая работа!';
+            if (percentage < 50) msg = 'Нужно потренироваться.';
+            if (percentage === 100) msg = 'Идеально!';
+
+            els.quizArea.innerHTML = `
+                <div class="result-container animation-fadeIn">
+                    <div class="score-circle">${percentage}%</div>
+                    <h2>Тест завершен</h2>
+                    <p style="color: var(--text-secondary); margin-bottom: 30px;">
+                        Вы ответили правильно на ${score} из ${total} вопросов.<br>${msg}
+                    </p>
+                    <button class="option-btn" style="background: var(--blue); color: white; width: 100%;" onclick="switchView('list')">
+                        Вернуться к списку
+                    </button>
+                    <br><br>
+                    <button class="nav-btn" onclick="startTest(state.tests.indexOf(state.currentTest))">
+                        Пройти заново
+                    </button>
+                </div>
+            `;
+        }
+
+        // Initialize
+        updateHeader('list');
+
+    </script>
+</body>
+</html>
