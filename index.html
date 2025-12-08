@@ -292,7 +292,7 @@
         </header>
         <p style="color: var(--text-secondary); font-size: 13px;">Вставьте JSON структуру:</p>
         <textarea id="import-area" placeholder='{"metadata":{...}, "questions":[...]}'></textarea>
-        <p id="import-error" style="color: var(--error); font-size: 13px; display: none;"></p>
+        <p id="import-error" style="color: #de452a; font-size: 13px; display: none;"></p>
     </div>
 
     <script>
@@ -523,8 +523,8 @@
             // Colorize Circle
             const circle = document.getElementById('score-circle');
             let color = 'var(--accent)';
-            if(percent < 50) color = 'var(--error)';
-            if(percent >= 80) color = 'var(--success)';
+            if(percent < 50) color = '#de452a';
+            if(percent >= 80) color = '#52c738';
             circle.style.background = `conic-gradient(${color} ${percent}%, var(--input-bg) ${percent}%)`;
 
             // Confetti if good
@@ -575,7 +575,7 @@
 
             iconEl.innerText = '❌'; 
             titleEl.innerText = 'Неверно';
-            titleEl.style.color = 'var(--error)';
+            titleEl.style.color = '#de452a';
             
             textEl.innerHTML = `
                 Правильный ответ: <b>${correctAnswerText}</b><br><br>
