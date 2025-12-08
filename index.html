@@ -7,7 +7,7 @@
     <style>
         :root {
             --bg-color: #F2F2F7;
-            --card-bg: #FFFFFF;
+            --card-bg: #FFFFFF99;
             --text-primary: #000000;
             --text-secondary: #8E8E93;
             --accent: #007AFF;
@@ -24,7 +24,7 @@
         @media (prefers-color-scheme: dark) {
             :root {
                 --bg-color: #000000;
-                --card-bg: #1C1C1E;
+                --card-bg: #1C1C1E99;
                 --text-primary: #FFFFFF;
                 --text-secondary: #98989D;
                 --accent: #0A84FF;
@@ -119,10 +119,15 @@
             z-index: 100; display: flex; align-items: center; justify-content: center;
             opacity: 0; pointer-events: none; transition: opacity 0.3s;
         }
-        .modal-overlay.open { opacity: 1; pointer-events: auto; }
+        .modal-overlay.open { 
+            opacity: 1; 
+            pointer-events: auto; 
+        }
 
         .modal-box {
             background: var(--card-bg);
+            backdrop-filter: blur(var(--blur-strength)) saturate(180%);
+            -webkit-backdrop-filter: blur(var(--blur-strength)) saturate(180%);
             width: 85%; max-width: 400px;
             padding: 25px; border-radius: 24px;
             box-shadow: 0 10px 40px rgba(0,0,0,0.2);
